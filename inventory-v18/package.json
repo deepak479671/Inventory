@@ -1,0 +1,1 @@
+{"name":"inventory-billing","private":true,"scripts":{"install:all":"npm i --prefix server && npm i --prefix client","build":"npm run build --prefix client","start":"npm start --prefix server"}}
