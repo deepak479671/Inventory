@@ -4,10 +4,15 @@ import { dateOnly, inr, todayIST } from '../lib/format.js';
 import { Card, Empty, PageHeader, Stat } from '../components/ui.jsx';
 
 export default function Dashboard() {
-  const [type, setType] = useState('daily'), [date, setDate] = useState(todayIST()), [month, setMonth] = useState(todayIST().slice(0, 7)), [d, setD] = useState(null);
+  const [type, setType] = useState('daily'), [date, setDate] = useState(todayIST()), [month, setMonth] = useState(todayIST().slice(0, 7)), [d, setD] = useState(null), [stale, setStale] = useState(false);
   useEffect(() => {
-    let live = true; setD(null);
-    api.get('/reports', { params: { type, date, month } }).then((r) => live && setD(r.data));
+    // show the last numbers for this period straight away, then swap in the fresh ones
+    let live = true, cached = null; const key = `dash:${type}:${type === 'daily' ? date : month}`;
+    try { cached = JSON.parse(sessionStorage.getItem(key)); } catch { /* nothing saved */ }
+    setD(cached); setStale(!!cached);
+    api.get('/reports', { params: { type, date, month } })
+      .then((r) => { if (!live) return; setD(r.data); setStale(false); try { sessionStorage.setItem(key, JSON.stringify(r.data)); } catch { /* storage full */ } })
+      .catch(() => live && setStale(false));
     return () => { live = false; };
   }, [type, date, month]);
   const max = Math.max(1, ...(d?.series || []).map((s) => s.total));
@@ -18,6 +23,7 @@ export default function Dashboard() {
       {type === 'daily' ? <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} /> : <input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} />}
     </PageHeader>
     {!d ? <Empty>Loading…</Empty> : <>
+      {stale && <p className="muted" style={{ fontSize: 13, marginTop: -8 }}>Showing the last numbers — updating…</p>}
       <div className="stats">
         <Stat label="Bills" value={d.summary.bills} /><Stat label="Sales (excl. GST)" value={inr(d.summary.subtotal)} />
         <Stat label="GST collected" value={inr(d.summary.gstTotal)} /><Stat label="Total sales (incl. GST)" value={inr(d.summary.total)} /><Stat label="Discount given" value={inr(d.summary.discount)} /><Stat label="Payment received" value={inr(d.summary.received)} /><Stat label="Pending in this period" value={inr(d.summary.due)} />
