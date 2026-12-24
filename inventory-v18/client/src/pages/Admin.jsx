@@ -112,7 +112,7 @@ export default function Admin() {
         <Field label="Next bill number" hint={num?.lastBill ? `Last bill issued: ${num.lastBill}` : 'Already billed on paper? Enter the number after your last bill'}><input required type="number" min={num?.next || 1} step="1" value={numF.next} onChange={(e) => setNumF({ ...numF, next: e.target.value })} /></Field>
         <Btn type="submit" disabled={numBusy || !num}>{numBusy ? 'Saving…' : 'Save numbering'}</Btn>
       </form>
-      {num && <p className="muted" style={{ marginTop: 12 }}>Your next bill will be <b>{(numF.prefix || 'GST')}/{num.fy}/{numF.next || num.next}</b>. Numbers restart at 1 on every 1 April. If your last paper bill was 349, enter 350 — you can move the number forward but never back, so no bill number repeats.</p>}
+      {num && <p className="muted" style={{ marginTop: 12 }}>Your next bill will be <b>{(numF.prefix || 'GST')}/{numF.next || num.next}</b>. Numbers restart at 1 on every 1 April. If your last paper bill was 349, enter 350 — you can move the number forward but never back, so no bill number repeats.</p>}
     </Card>
 
     <Card title="GST rates" className="mt">
