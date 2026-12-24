@@ -33,7 +33,7 @@ router.put('/shop', wrap(async (req, res) => {
 // (e.g. to continue from bills written by hand before using this software) but never back, so numbers can't repeat.
 async function numbering() {
   const shop = await getShop(), fy = fyOf(), last = (await Counter.findById(fyCounter(fy)))?.seq || 0, prefix = shop.invoicePrefix || 'GST';
-  return { prefix, fy, lastIssued: last, next: last + 1, lastBill: last ? invoiceLabel(prefix, fy, last) : '', nextBill: invoiceLabel(prefix, fy, last + 1) };
+  return { prefix, fy, lastIssued: last, next: last + 1, lastBill: last ? invoiceLabel(prefix, last) : '', nextBill: invoiceLabel(prefix, last + 1) };
 }
 router.get('/numbering', wrap(async (_req, res) => res.json(await numbering())));
 router.put('/numbering', wrap(async (req, res) => {
