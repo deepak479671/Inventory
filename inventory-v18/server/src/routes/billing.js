@@ -128,7 +128,7 @@ router.post('/bills', wrap(async (req, res) => {
     const { seq } = await Counter.findOneAndUpdate({ _id: 'invoice' }, { $inc: { seq: 1 } }, { new: true, upsert: true });
     const fy = fyOf(), { seq: serial } = await Counter.findOneAndUpdate({ _id: fyCounter(fy) }, { $inc: { seq: 1 } }, { new: true, upsert: true });
     claimed = { id: fyCounter(fy), serial };
-    bill = await Bill.create({ invoiceNo: seq, invoiceNumber: invoiceLabel(shop.invoicePrefix, fy, serial), fy, serial, token: crypto.randomBytes(16).toString('hex'), paymentMode: pay.mode, pricesIncludeGst: inclusive, customer: customerSnap, ...money, payments: pay.payments, ...settle(pay.payments, money.total) });
+    bill = await Bill.create({ invoiceNo: seq, invoiceNumber: invoiceLabel(shop.invoicePrefix, serial), fy, serial, token: crypto.randomBytes(16).toString('hex'), paymentMode: pay.mode, pricesIncludeGst: inclusive, customer: customerSnap, ...money, payments: pay.payments, ...settle(pay.payments, money.total) });
   } catch (e) {
     await undo(done);
     if (claimed) await Counter.updateOne({ _id: claimed.id, seq: claimed.serial }, { $set: { seq: claimed.serial - 1 } });
