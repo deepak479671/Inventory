@@ -66,5 +66,5 @@ export default function App() {
   useEffect(() => { const out = () => setAuthed(false); window.addEventListener('auth:expired', out); return () => window.removeEventListener('auth:expired', out); }, []);
   if (pub) return <PublicBill token={pub[1]} />;
   if (!authed) return <Login onLogin={() => setAuthed(true)} />;
-  return <AppProvider><Shell onLogout={() => { localStorage.removeItem('token'); localStorage.removeItem('billDraft'); setAuthed(false); }} /></AppProvider>;
+  return <AppProvider><Shell onLogout={() => { localStorage.removeItem('token'); localStorage.removeItem('billDraft'); sessionStorage.clear(); setAuthed(false); }} /></AppProvider>;
 }
