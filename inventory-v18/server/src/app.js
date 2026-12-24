@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import compression from 'compression';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -20,6 +21,7 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // behind Render's proxy: use the real client IP (needed for login rate limiting)
 app.use(helmet({ contentSecurityPolicy: false }));
+app.use(compression()); // JSON lists shrink about 5x on the wire (Excel files are left alone: already zipped)
 // CLIENT_ORIGIN: comma-separated list of allowed site URLs, e.g. https://my-shop.vercel.app,https://shop.mydomain.com
 const origins = cfg.clientOrigin.split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean);
 if (origins.length) app.use(cors({ origin: origins }));
