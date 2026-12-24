@@ -5,4 +5,4 @@ export const fyOf = (d = new Date()) => {
 };
 export const fyCounter = (fy) => `inv-fy:${fy}`; // one gap-free serial counter per financial year
 export const invoiceLabel = (prefix, serial) => `${prefix || 'GST'}/${serial}`; // e.g. GST/2026-27/350
-export const PREFIX_RE = /^[A-Z0-9-]{1,12}$/;
+export const PREFIX_RE = /^[A-Za-z0-9/-]{1,20}$/;
